@@ -31,7 +31,7 @@ EOF
   fi
 
   # Activate fnm for current session
-  eval "$(fnm env --use-on-cd)"
+  eval "$(fnm env --use-on-cd --shell bash)"
 
   echo "Installing Node.js LTS..."
   fnm install --lts

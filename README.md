@@ -24,7 +24,7 @@ cd ubuntu_config/
 
 `scripts/linux_config.sh` detects the CPU architecture (`x86_64`/`arm64`) and WSL, then:
 
-1.  Creates an admin user (if requested) and updates the system.
+1.  Creates an admin user (if requested) and updates the system. Run as root, it then continues the setup as the new user (on WSL also making them the default user), so configs land in their home, not `/root`.
 2.  Installs utilities: `git`, `curl`, `ripgrep`, `netcat`, `bat`, `lsof`, `htop`, `tmux`, `fd-find`, `jq`, `tree`, `eza`, `lazygit`, compilers (`make`, `gcc`, `g++`).
 3.  Sets up Zsh with Oh My Zsh, Powerlevel10k, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zoxide` and aliases.
 4.  Installs the tmux config (gpakosz/.tmux) with OSC 52 clipboard support.

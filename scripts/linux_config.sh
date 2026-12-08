@@ -25,13 +25,31 @@ if command -v update-locale &>/dev/null; then
   sudo update-locale LANG=C.UTF-8
 fi
 
-# Creating user
-read -p "Do you want to create admin users? (y/N): " choice
+# Creating user (skipped when root has already handed the setup over to the new user)
+[ -n "$SKIP_USER_CREATION" ] || read -p "Do you want to create admin users? (y/N): " choice
 
 if [ "$choice" = "y" ]; then
   read -p "Enter user name: " user_name
-  sudo adduser "$user_name"
+  id "$user_name" &>/dev/null || sudo adduser "$user_name"
   sudo usermod -aG sudo "$user_name"
+
+  # Running as root: make the new user the WSL default and continue the setup as that user,
+  # so shell/runtime configs land in their home instead of /root
+  if [ "$(id -u)" = 0 ]; then
+    if [ "$IS_WSL" = true ]; then
+      if grep -q '^default=' /etc/wsl.conf 2>/dev/null; then
+        sed -i "s/^default=.*/default=$user_name/" /etc/wsl.conf
+      else
+        printf '\n[user]\ndefault=%s\n' "$user_name" >> /etc/wsl.conf
+      fi
+      echo "WSL default user set to $user_name (applies after 'wsl --shutdown')"
+    fi
+    user_home=$(getent passwd "$user_name" | cut -d: -f6)
+    cp -rT "$SCRIPT_DIR/.." "$user_home/ubuntu_config"
+    chown -R "$user_name:" "$user_home/ubuntu_config"
+    echo "Continuing setup as $user_name..."
+    exec su - "$user_name" -c "SKIP_USER_CREATION=1 bash ~/ubuntu_config/scripts/linux_config.sh"
+  fi
 fi
 
 # Update the system
@@ -61,10 +79,13 @@ if [ "$(basename "$SHELL")" != "zsh" ]; then
 fi
 
 sudo mkdir -p /etc/apt/keyrings
-wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc | sudo gpg --dearmor --yes -o /etc/apt/keyrings/gierens.gpg
-echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" | sudo tee /etc/apt/sources.list.d/gierens.list
-sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.list
-sudo apt update
+# eza: distro package where it exists (Ubuntu 24.04+, Debian 13+), else the upstream repo
+if ! apt-cache policy eza | grep -q 'Candidate: [0-9]'; then
+  wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc | sudo gpg --dearmor --yes -o /etc/apt/keyrings/gierens.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" | sudo tee /etc/apt/sources.list.d/gierens.list
+  sudo chmod 644 /etc/apt/keyrings/gierens.gpg /etc/apt/sources.list.d/gierens.list
+  sudo apt update
+fi
 sudo apt install -y eza
 
 [ -f ~/.zprofile ] || cp ~/.profile ~/.zprofile
@@ -212,7 +233,7 @@ eval "$(fnm env --use-on-cd)"
 EOF
 fi
 export PATH="$HOME/.local/share/fnm:$PATH"
-eval "$(fnm env)"
+eval "$(fnm env --shell bash)"  # no shell inference: fails under su/non-tty
 fnm install --lts
 fnm default lts-latest
 npm install -g npm@latest pnpm

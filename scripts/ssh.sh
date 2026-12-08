@@ -15,15 +15,21 @@ if [ "$choice" = "y" ]; then
   touch ~/.ssh/config
   chmod 600 ~/.ssh/config
 
-  # Configure SSH access
-  cat >> ~/.ssh/config <<EOF
+  # Configure SSH access (skip if the alias already exists, e.g. on a re-run)
+  if ! grep -q "^Host $server_name\$" ~/.ssh/config; then
+    cat >> ~/.ssh/config <<EOF
 Host $server_name
 	HostName $ip_address
 	User $username
 EOF
+    if [ -n "$ssh_port" ]; then
+      echo "	Port $ssh_port" >> ~/.ssh/config
+    fi
+  fi
 
-  if [ -n "$ssh_port" ]; then
-    echo "	Port $ssh_port" >> ~/.ssh/config
+  # ssh-copy-id needs a key: generate one if the git step didn't
+  if ! ls ~/.ssh/id_* &>/dev/null; then
+    ssh-keygen -t ed25519 -C "$(git config user.email || id -un)" -f ~/.ssh/id_ed25519
   fi
 
   # Copy SSH key to server
