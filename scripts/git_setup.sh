@@ -31,6 +31,14 @@ if [ "$choice_git" = "y" ]; then
   echo "Git configured successfully"
 fi
 
+# GitHub CLI (optional, skipped in silent mode)
+if [ "$SILENT_MODE" = "false" ]; then
+  read -p "Do you want to install GitHub CLI (gh)? (y/N): " choice_gh
+fi
+if [ "$choice_gh" = "y" ]; then
+  brew install gh
+fi
+
 # Install Lazygit
 echo ""
 echo "Installing Lazygit..."

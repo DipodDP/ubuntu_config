@@ -31,7 +31,7 @@ cd ubuntu_config/
 5.  Configures GIT, generates an ed25519 SSH key and optionally configures a remote server alias.
 6.  Installs Python 3.13 with `uv` and Node.js LTS + `pnpm` with `fnm` (same managers work on x86_64 and arm64).
 7.  Installs `nvim` from the official release tarball for the detected architecture.
-8.  Optionally installs the fly.io CLI.
+8.  Optionally installs the fly.io CLI and the GitHub CLI (`gh`, latest from GitHub's apt repo).
 
 All steps are safe to re-run.
 
@@ -99,7 +99,7 @@ or
 
 In silent mode:
 - **Essential tools are installed automatically**: Homebrew, CLI tools (git, wget, curl, ripgrep, fd, bat, eza, etc.), Zsh with Oh My Zsh, Tmux, Python with pyenv, Node.js with fnm, Rust with rustup, and OrbStack
-- **Optional components are skipped**: Proxy configuration, Git user configuration, SSH key generation, code editors (VS Code, Cursor, Neovim), productivity tools (Rectangle, Raycast, Maccy), and macOS system preferences
+- **Optional components are skipped**: Proxy configuration, Git user configuration, GitHub CLI, SSH key generation, code editors (VS Code, Cursor, Neovim), productivity tools (Rectangle, Raycast, Maccy), and macOS system preferences
 
 Use silent mode for automated provisioning of new development machines. For full customization, run in interactive mode (default).
 
@@ -129,7 +129,7 @@ When you run `./macos_config.sh` and choose to install VSCode or Cursor, extensi
 -   `scripts/gemini_setup.sh`: Optional setup for the Gemini Account Switcher.
 -   `scripts/editors_setup.sh`: Optional setup for VS Code, Cursor, and Neovim with automatic extension installation.
 -   `scripts/editors_export_extensions.sh`: Export currently installed VSCode/Cursor extensions to a tracked file.
--   `scripts/git_setup.sh`: Optional setup for GIT and Lazygit.
+-   `scripts/git_setup.sh`: Optional setup for GIT, Lazygit and GitHub CLI (`gh`).
 -   `scripts/python_setup.sh`: Optional setup for Python with pyenv.
 -   `scripts/node_setup.sh`: Optional setup for Node.js with fnm.
 -   `scripts/rust_setup.sh`: Optional setup for Rust with rustup.

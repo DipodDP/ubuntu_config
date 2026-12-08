@@ -154,6 +154,16 @@ if [ "$choice" = "y" ]; then
   fi
 fi
 
+# Install GitHub CLI from GitHub's own repo (distro packages lag behind)
+read -p "Do you want to install GitHub CLI (gh)? (y/N): " choice
+if [ "$choice" = "y" ]; then
+  wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list
+  sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/sources.list.d/github-cli.list
+  sudo apt update
+  sudo apt install -y gh
+fi
+
 # GIT config
 read -p "Do you want to configure GIT? (y/N): " choice
 
