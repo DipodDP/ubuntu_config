@@ -1,41 +1,45 @@
 # Development Environment Configuration Scripts
 
-This repository contains a collection of scripts to automate the setup of development environments on Ubuntu and macOS.
-
-## Ubuntu Development Environment
-
-Basic Ubuntu configuration script for a Python development server.
-
-### Description
-
-This is a shell script (`my_config.sh`) that performs several tasks related to system configuration and installation of useful utilities. The script performs the following tasks:
-
-1.  Creates an admin user (if requested) and updates the system.
-2.  Sets up some Bash aliases.
-3.  Installs various utilities like `ripgrep`, `netcat`, `bat`, `lsof`, `htop`, `tmux`, `lazygit`, `eza`, `fd-find` and other.
-4.  Installs compilers like `make` and `gcc`.
-5.  Configures GIT with user email and name, and sets up some aliases.
-6.  Generates an SSH key and adds it to the system buffer, and configures access to a remote server by SSH.
-7.  Installs Python 3.11 from a repository, Node.js, and LSP.
-8.  Installs `nvim` and sets up its configuration.
-9.  Cleans up the system.
-10. Finally, it notifies the user that the installation is completed.
-
-Note: The script provides some optional tasks: admin user creation and configuring alias for access to a remote server by SSH.
+This repository contains a collection of scripts to automate the setup of development environments on Linux (Ubuntu/Debian, WSL, Android arm64) and macOS.
 
 ### Installation
 
-Clone the repository and navigate into the directory:
+Clone the repository and run the entry point — it picks the setup for the current platform:
 ```bash
 git clone https://github.com/DipodDP/ubuntu_config.git
 cd ubuntu_config/
+./install.sh
 ```
+
+| Platform | Script | Platform-specific steps |
+|---|---|---|
+| macOS | `macos_config.sh` | Homebrew, casks, macOS preferences (see below) |
+| Linux x86_64 | `scripts/linux_config.sh` | — |
+| WSL | `scripts/linux_config.sh` | `xdg-open` → `wslview` (`wslu`), or an `explorer.exe` wrapper where `wslu` isn't packaged (Ubuntu 26.04) |
+| Linux arm64 (Android proot, SBC) | `scripts/linux_config.sh` | arm64 binaries; installs `sudo` when run as root without it |
+
+## Linux Development Environment
+
+### Description
+
+`scripts/linux_config.sh` detects the CPU architecture (`x86_64`/`arm64`) and WSL, then:
+
+1.  Creates an admin user (if requested) and updates the system.
+2.  Installs utilities: `git`, `curl`, `ripgrep`, `netcat`, `bat`, `lsof`, `htop`, `tmux`, `fd-find`, `jq`, `tree`, `eza`, `lazygit`, compilers (`make`, `gcc`, `g++`).
+3.  Sets up Zsh with Oh My Zsh, Powerlevel10k, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zoxide` and aliases.
+4.  Installs the tmux config (gpakosz/.tmux) with OSC 52 clipboard support.
+5.  Configures GIT, generates an ed25519 SSH key and optionally configures a remote server alias.
+6.  Installs Python 3.13 with `uv` and Node.js LTS + `pnpm` with `fnm` (same managers work on x86_64 and arm64).
+7.  Installs `nvim` from the official release tarball for the detected architecture.
+8.  Optionally installs the fly.io CLI.
+
+All steps are safe to re-run.
 
 ### Usage
 
-To run the main setup script for Ubuntu:
+To run the Linux setup directly:
 ```bash
-./scripts/my_config.sh
+./scripts/linux_config.sh
 ```
 
 To configure an SSH connection alias:
@@ -43,9 +47,11 @@ To configure an SSH connection alias:
 ./scripts/ssh.sh
 ```
 
-For WSL users, to fix DNS issues when using a VPN and to connect to the Windows host:
-```bash
-./scripts/wsl_DNS_fix.sh
+WSL DNS needs no setup: current WSL tunnels DNS through Windows (resolver `10.255.255.254`). If a VPN still breaks it, or you want to reach Windows services as `localhost`, set mirrored networking in `%USERPROFILE%\.wslconfig` and run `wsl --shutdown`:
+```ini
+[wsl2]
+networkingMode=mirrored
+dnsTunneling=true
 ```
 
 ---

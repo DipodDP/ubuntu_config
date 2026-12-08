@@ -31,7 +31,7 @@ EOF
 fi
 
 if ! grep -q "session()" ~/.zshrc; then
-  echo 'session() { sh ~/projects/tmux-sessions/$1.sh }' >> ~/.zshrc
+  echo 'session() { sh ~/projects/tmux-sessions/"$1".sh; }' >> ~/.zshrc
 fi
 
 if ! grep -q "export EDITOR" ~/.zshrc; then
